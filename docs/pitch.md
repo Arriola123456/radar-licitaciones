@@ -56,10 +56,10 @@ El proveedor describe su rubro en una frase → le mostramos las convocatorias *
 
 ## 6. Mercado
 
-| | Definición | Tamaño |
+| | Definición | Tamaño (dato real, OCDS 2026) |
 |---|---|---|
-| **TAM** | Compras del Estado peruano/año | **~S/ 166 mil M en H1-2026** (real, OCDS); decenas de miles de proveedores en el RNP |
-| **SAM** | PYMEs proveedoras activas en rubros frecuentes (servicios, bienes, obras menores), foco Lima | _est._ 20–40 mil empresas |
+| **TAM** | Compras del Estado peruano | **S/ 166 mil millones** convocados en H1-2026, en **83.634 convocatorias** |
+| **SAM** | Empresas que ya participan en licitaciones (proveedores activos) | **130.080 empresas** participaron y **41.572 ganaron** ≥1 licitación en 2026 |
 | **SOM (12 meses)** | Lo que captamos el primer año | _meta:_ 300–800 cuentas **Pro** + 10–30 **Empresa** |
 
 Fuentes: dataset OCDS de Contrataciones Abiertas del Perú (cálculo propio reproducible en `tools/stats_mercado.py`); Registro Nacional de Proveedores (RNP/OECE).

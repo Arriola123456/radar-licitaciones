@@ -1,5 +1,8 @@
 # 📋 Radar de Licitaciones
 
+[![CI](https://github.com/Arriola123456/radar-licitaciones/actions/workflows/ci.yml/badge.svg)](https://github.com/Arriola123456/radar-licitaciones/actions)
+<!-- Si publicas el repo con otro nombre/usuario, ajusta la URL del badge. -->
+
 > **Encontramos al instante las licitaciones del Estado peruano que le calzan a tu empresa —con monto, fecha de cierre y link— para que no pierdas ninguna oportunidad de venta.**
 
 **Demo en vivo:** _(pendiente — URL de Streamlit Cloud)_

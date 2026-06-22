@@ -46,7 +46,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # Configura tu API key (copia el ejemplo y edítalo)
-copy .env.example .env          # luego pega tu ANTHROPIC_API_KEY
+copy .env.example .env          # elige un proveedor gratuito y pega tu CIFRA_API_KEY
 
 streamlit run app.py
 ```
@@ -63,7 +63,7 @@ Usuario (pregunta en español)
   [ app.py · Streamlit ]  ── frontend + render (gráfico Plotly, métricas, tabla)
         │
         ▼
-  [ ai/agent.py ]  ── Claude API (tool-use): pregunta → código de serie + rango
+  [ ai/agent.py ]  ── API de LLM (formato OpenAI; proveedor gratuito): pregunta → código de serie + rango
         │
         ▼
   [ backend/bcrp.py ]  ── cliente HTTP a la API oficial del BCRP
@@ -76,7 +76,7 @@ Usuario (pregunta en español)
 
 | Herramienta del curso | Dónde en el repo | Para qué |
 |---|---|---|
-| **Claude API (tool-use)** — Lect. 9/14 | `ai/agent.py` | Traduce la pregunta en español al código de serie y rango de fechas |
+| **API de LLM (formato OpenAI)** — Lect. 9/12-13 | `ai/agent.py` | Traduce la pregunta en español al código de serie y rango de fechas (proveedor gratuito: Groq / Gemini / DeepSeek vía SDK de OpenAI) |
 | **Web scraping** (`requests`/`BeautifulSoup`) — Lect. 2–3 | `backend/` | Ingesta de indicadores complementarios no expuestos por API |
 | **Streamlit** — Lect. 3–7 | `app.py` | Frontend desplegado |
 

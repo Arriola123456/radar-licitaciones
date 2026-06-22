@@ -91,8 +91,9 @@ st.caption("💡 Rubros frecuentes: " + " · ".join(rubros_disponibles(8)))
 if buscar_click or perfil:
     from ai import matcher
 
+    ia = matcher.hay_ia()
     consulta = perfil
-    if perfil and matcher.hay_ia():
+    if perfil and ia:
         with st.spinner("Analizando tu rubro con IA…"):
             consulta = matcher.expandir_perfil(perfil)
 
@@ -110,7 +111,7 @@ if buscar_click or perfil:
         resultados.sort(key=lambda r: r["dias"] if r.get("dias") is not None else 99999)
 
     razones: dict = {}
-    if resultados and matcher.hay_ia():
+    if resultados and ia:
         with st.spinner("Evaluando cuáles te convienen…"):
             razones = matcher.explicar(perfil or "empresa proveedora del Estado", resultados[:10])
 
@@ -118,7 +119,7 @@ if buscar_click or perfil:
     m1, m2, m3 = st.columns(3)
     m1.metric("Oportunidades", len(resultados))
     m2.metric("Monto en juego", soles(total_monto))
-    m3.metric("IA", "activa ✅" if matcher.hay_ia() else "palabras clave")
+    m3.metric("IA", "activa ✅" if ia else "palabras clave")
 
     if resultados:
         if st.button("🔔 Activar alerta para este rubro"):
@@ -163,6 +164,11 @@ if buscar_click or perfil:
                 st.caption("Rubros: " + " | ".join(r["categorias"][:3]))
             if r.get("url"):
                 st.markdown(f"[📎 Ver bases / documentos en SEACE]({r['url']})")
+            if ia and st.button("🤖 Cómo postular", key=f"asesor_{r['ocid']}"):
+                with st.spinner("Generando plan de postulación…"):
+                    plan = matcher.asesor(perfil or "empresa proveedora del Estado", r)
+                if plan:
+                    st.markdown(plan)
 
 st.divider()
 st.caption(

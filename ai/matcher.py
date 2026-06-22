@@ -109,3 +109,36 @@ def client_create(base: str, key: str, modelo: str, system: str, user: str, json
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
     return client.chat.completions.create(**kwargs).choices[0].message.content or ""
+
+
+def asesor(perfil: str, conv: dict) -> str:
+    """Plan breve de postulación para UNA convocatoria (markdown). '' si no hay IA."""
+    base, modelo, key = _cfg()
+    if not key:
+        return ""
+    system = (
+        "Eres asesor experto en compras del Estado peruano (SEACE). Dada una empresa y una "
+        "convocatoria, responde en markdown breve y accionable (máx ~170 palabras), en español:\n"
+        "1) **Por qué te conviene** (1-2 líneas).\n"
+        "2) **Pasos para postular** (lista corta).\n"
+        "3) **Documentos que suelen pedirse** en este tipo de proceso (orientativo; aclara que "
+        "deben confirmarse en las bases oficiales).\n"
+        "No inventes datos específicos de esta convocatoria que no aparezcan abajo."
+    )
+    user = (
+        f"EMPRESA: {perfil}\n\nCONVOCATORIA:\n"
+        f"Entidad: {conv.get('entidad')}\nObjeto: {conv.get('descripcion')}\n"
+        f"Monto: S/ {conv.get('monto')}\nMétodo: {conv.get('metodo')}\n"
+        f"Rubros: {', '.join(conv.get('categorias') or [])}\nCierre: {conv.get('cierre')}"
+    )
+    try:
+        client = OpenAI(base_url=base, api_key=key)
+        r = client.chat.completions.create(
+            model=modelo,
+            max_tokens=500,
+            temperature=0.2,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+        )
+        return r.choices[0].message.content or ""
+    except Exception:
+        return ""

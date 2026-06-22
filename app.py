@@ -7,7 +7,6 @@ IA (opcional) expande tu rubro y explica por qué cada convocatoria te conviene.
 Datos oficiales: Contrataciones Abiertas del Perú (estándar OCDS / SEACE).
 Ejecutar:  streamlit run app.py
 """
-import datetime as dt
 import os
 
 import streamlit as st

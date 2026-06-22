@@ -7,6 +7,7 @@ App Streamlit. Dos modos de uso:
 Ejecutar localmente:  streamlit run app.py
 """
 import datetime as dt
+import os
 
 import plotly.express as px
 import streamlit as st
@@ -14,6 +15,20 @@ import streamlit as st
 from backend.bcrp import CATALOGO, fetch_serie, formato_periodo, url_fuente
 
 st.set_page_config(page_title="Cifra", page_icon="📊", layout="centered")
+
+# Config de la key: en local desde .env; en Streamlit Cloud desde st.secrets.
+# Volcamos ambos a variables de entorno para que ai/agent.py las lea igual.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except Exception:
+    pass
+try:
+    for _k, _v in st.secrets.items():
+        os.environ.setdefault(_k, str(_v))
+except Exception:
+    pass
 
 st.title("📊 Cifra")
 st.caption(

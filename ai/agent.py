@@ -27,9 +27,21 @@ from openai import OpenAI
 
 from backend.bcrp import CATALOGO, formato_periodo
 
-BASE_URL = os.environ.get("CIFRA_BASE_URL", "https://api.groq.com/openai/v1")
-MODELO = os.environ.get("CIFRA_MODELO", "llama-3.3-70b-versatile")
-API_KEY = os.environ.get("CIFRA_API_KEY") or os.environ.get("OPENAI_API_KEY")
+DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_MODELO = "llama-3.3-70b-versatile"
+
+
+def _cfg() -> tuple[str, str, str | None]:
+    """Lee la configuración del entorno EN TIEMPO DE EJECUCIÓN.
+
+    Así funciona igual con un .env local o con los secrets de Streamlit Cloud
+    (que app.py vuelca a variables de entorno al arrancar).
+    """
+    return (
+        os.environ.get("CIFRA_BASE_URL", DEFAULT_BASE_URL),
+        os.environ.get("CIFRA_MODELO", DEFAULT_MODELO),
+        os.environ.get("CIFRA_API_KEY") or os.environ.get("OPENAI_API_KEY"),
+    )
 
 # Palabras clave -> código (respaldo y validación). Orden = prioridad.
 _KEYWORDS: list[tuple[tuple[str, ...], str]] = [
@@ -64,7 +76,8 @@ def _extraer_json(texto: str) -> str:
 
 
 def _consultar_llm(pregunta: str) -> dict:
-    client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
+    base_url, modelo, api_key = _cfg()
+    client = OpenAI(base_url=base_url, api_key=api_key)
     hoy = dt.date.today()
     system = (
         "Eres el motor de Cifra. Traduce la pregunta del usuario al indicador "
@@ -78,7 +91,7 @@ def _consultar_llm(pregunta: str) -> dict:
         f"Indicadores disponibles:\n{_catalogo_texto()}"
     )
     kwargs = dict(
-        model=MODELO,
+        model=modelo,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": pregunta}],
         max_tokens=400,
         temperature=0,
@@ -95,7 +108,7 @@ def responder(pregunta: str) -> dict:
     hoy = dt.date.today()
     anio_desde = anio_hasta = None
     try:
-        if not API_KEY:
+        if not _cfg()[2]:
             raise RuntimeError("sin API key configurada")
         data = _consultar_llm(pregunta)
         codigo = data["codigo"]

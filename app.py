@@ -1,23 +1,22 @@
-"""Cifra — estadísticas oficiales del Perú en lenguaje natural.
+"""Radar de Licitaciones — encuentra licitaciones del Estado peruano para tu empresa.
 
-App Streamlit. Dos modos de uso:
-  1. Pregunta en español (usa la capa de IA en ai/agent.py; requiere API key).
-  2. Selector manual de indicadores (siempre funciona, sin IA).
+Ingresas qué vende/hace tu empresa → te mostramos las convocatorias abiertas que
+te calzan, rankeadas, con monto, días para el cierre y link a SEACE. Una capa de
+IA (opcional) expande tu rubro y explica por qué cada convocatoria te conviene.
 
-Ejecutar localmente:  streamlit run app.py
+Datos oficiales: Contrataciones Abiertas del Perú (estándar OCDS / SEACE).
+Ejecutar:  streamlit run app.py
 """
 import datetime as dt
 import os
 
-import plotly.express as px
 import streamlit as st
 
-from backend.bcrp import CATALOGO, fetch_serie, formato_periodo, url_fuente
+from backend.convocatorias import buscar, cargar, fecha_referencia, rubros_disponibles
 
-st.set_page_config(page_title="Cifra", page_icon="📊", layout="centered")
+st.set_page_config(page_title="Radar de Licitaciones", page_icon="📋", layout="wide")
 
-# Config de la key: en local desde .env; en Streamlit Cloud desde st.secrets.
-# Volcamos ambos a variables de entorno para que ai/agent.py las lea igual.
+# Key del LLM: en local desde .env; en Streamlit Cloud desde st.secrets.
 try:
     from dotenv import load_dotenv
 
@@ -30,108 +29,104 @@ try:
 except Exception:
     pass
 
-st.title("📊 Cifra")
+
+def soles(monto) -> str:
+    return f"S/ {monto:,.0f}" if monto else "—"
+
+
+st.title("📋 Radar de Licitaciones")
 st.caption(
-    "Estadísticas oficiales del Perú en lenguaje natural. "
-    "Datos en vivo del BCRP — **nunca inventamos cifras.**"
+    "Encuentra al instante las **licitaciones del Estado** que le calzan a tu empresa — "
+    "y que no se te pase ninguna por cerrar. Datos oficiales del SEACE."
 )
 
+datos = cargar()
+if not datos:
+    st.warning("Falta el snapshot de datos. Corre:  `python tools/extract_convocatorias.py`")
+    st.stop()
 
-def mostrar_serie(codigo: str, desde: str, hasta: str, nota: str | None = None) -> None:
-    """Descarga y renderiza una serie: métrica + gráfico + tabla + fuente."""
-    try:
-        df = fetch_serie(codigo, desde, hasta)
-    except Exception as exc:  # noqa: BLE001
-        st.error(f"No pude obtener la serie {codigo}: {exc}")
-        return
-    if df.empty:
-        st.warning("La fuente oficial no devolvió datos para ese rango. "
-                   "(No mostramos un número inventado.)")
-        return
+ref = fecha_referencia()
 
-    titulo = df.attrs.get("titulo", codigo)
-    meta = CATALOGO.get(codigo, {})
-    unidad = meta.get("unidad", "")
-
-    ultimo = df.iloc[-1]
-    delta = None
-    if len(df) >= 2:
-        delta = round(ultimo["valor"] - df.iloc[-2]["valor"], 4)
-
-    if nota:
-        st.info(nota)
-    st.metric(
-        label=f"{titulo} · último dato ({ultimo['periodo']})",
-        value=f"{ultimo['valor']:.4g} {unidad}".strip(),
-        delta=delta,
-    )
-
-    fig = px.line(df, x="fecha", y="valor", markers=True, title=titulo)
-    fig.update_layout(xaxis_title="", yaxis_title=unidad, height=380)
-    st.plotly_chart(fig, use_container_width=True)
-
-    with st.expander("Ver datos y fuente"):
-        st.dataframe(df[["periodo", "valor"]], use_container_width=True, hide_index=True)
-        st.markdown(
-            f"**Fuente:** {meta.get('fuente', 'BCRP')} · "
-            f"Serie `{codigo}` — [ficha oficial]({url_fuente(codigo)})"
-        )
-
-
-# ---------------------------------------------------------------------------
-# Modo 1: pregunta en lenguaje natural
-# ---------------------------------------------------------------------------
-st.subheader("Pregunta en español")
-pregunta = st.text_input(
-    "Ejemplo: ¿cuánto fue la inflación en el último año?",
-    placeholder="Escribe tu pregunta…",
+# --- Entrada ---
+c1, c2 = st.columns([4, 1])
+perfil = c1.text_input(
+    "¿Qué vende o hace tu empresa?",
+    placeholder="Ej: construcción y mantenimiento de obras viales y pistas",
 )
+buscar_click = c2.button("🔍 Buscar", type="primary", use_container_width=True)
 
-if pregunta:
-    try:
-        from ai.agent import responder  # import perezoso: si no hay key, cae al except
+with st.expander("Filtros y opciones"):
+    f1, f2, f3 = st.columns(3)
+    solo_abiertas = f1.checkbox("Solo abiertas (no vencidas)", value=True)
+    monto_min = f2.number_input("Monto mínimo (S/)", min_value=0, value=0, step=50000)
+    monto_max = f3.number_input("Monto máximo (S/, 0 = sin tope)", min_value=0, value=0, step=50000)
 
-        with st.spinner("Pensando…"):
-            res = responder(pregunta)
-        mostrar_serie(
-            res["codigo"],
-            res.get("desde"),
-            res.get("hasta"),
-            nota=res.get("explicacion"),
-        )
-    except Exception as exc:  # noqa: BLE001
-        st.warning(
-            "La búsqueda en lenguaje natural aún no está configurada "
-            "(falta la API key del LLM). Usa el selector de abajo mientras tanto."
-        )
-        st.caption(f"Detalle técnico: {exc}")
+st.caption("💡 Rubros frecuentes: " + " · ".join(rubros_disponibles(8)))
 
-st.divider()
+# --- Resultados ---
+if buscar_click or perfil:
+    from ai import matcher
 
-# ---------------------------------------------------------------------------
-# Modo 2: selector manual (siempre disponible)
-# ---------------------------------------------------------------------------
-st.subheader("…o elige un indicador")
+    consulta = perfil
+    if perfil and matcher.hay_ia():
+        with st.spinner("Analizando tu rubro con IA…"):
+            consulta = matcher.expandir_perfil(perfil)
 
-opciones = {f"{m['nombre']}  ·  {cod}": cod for cod, m in CATALOGO.items()}
-etiqueta = st.selectbox("Indicador", list(opciones.keys()))
-codigo = opciones[etiqueta]
-frecuencia = CATALOGO[codigo]["frecuencia"]
-
-col1, col2 = st.columns(2)
-hoy = dt.date.today()
-f_desde = col1.date_input("Desde", dt.date(2024, 1, 1))
-f_hasta = col2.date_input("Hasta", hoy)
-
-if st.button("Consultar", type="primary"):
-    mostrar_serie(
-        codigo,
-        formato_periodo(f_desde, frecuencia),
-        formato_periodo(f_hasta, frecuencia),
+    resultados = buscar(
+        consulta,
+        monto_min=monto_min or None,
+        monto_max=monto_max or None,
+        solo_abiertas=solo_abiertas,
+        limite=20,
     )
+
+    razones: dict = {}
+    if resultados and matcher.hay_ia():
+        with st.spinner("Evaluando cuáles te convienen…"):
+            razones = matcher.explicar(perfil or "empresa proveedora del Estado", resultados[:10])
+
+    total_monto = sum((r.get("monto") or 0) for r in resultados)
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Oportunidades", len(resultados))
+    m2.metric("Monto total en juego", soles(total_monto))
+    m3.metric("IA", "activa ✅" if matcher.hay_ia() else "palabras clave")
+
+    if not resultados:
+        st.info("No encontré convocatorias para ese rubro. Prueba otras palabras o quita filtros.")
+
+    for r in resultados:
+        with st.container(border=True):
+            a, b = st.columns([5, 1])
+            a.markdown(f"### {r['entidad']}")
+            dias = r.get("dias")
+            if dias is None:
+                b.markdown("**—**")
+            elif dias < 0:
+                b.markdown(f"🔴 cerró hace {abs(dias)} d")
+            elif dias <= 7:
+                b.markdown(f"🟠 **cierra en {dias} d**")
+            else:
+                b.markdown(f"🟢 cierra en {dias} d")
+
+            st.write(r.get("descripcion", "")[:280])
+
+            meta = [f"💰 {soles(r.get('monto'))}"]
+            if r.get("metodo"):
+                meta.append(f"📄 {r['metodo']}")
+            if r.get("cierre"):
+                meta.append(f"📅 cierre {r['cierre']}")
+            st.caption("  ·  ".join(meta))
+
+            if razones.get(r["ocid"]):
+                st.success("🤖 " + razones[r["ocid"]])
+
+            if r.get("categorias"):
+                st.caption("Rubros: " + " | ".join(r["categorias"][:3]))
+            if r.get("url"):
+                st.markdown(f"[📎 Ver bases / documentos en SEACE]({r['url']})")
 
 st.divider()
 st.caption(
-    "Cifra · Proyecto Final — Data Science con Python 2026-I · "
-    "Universidad del Pacífico. Datos: BCRP."
+    f"Datos: Contrataciones Abiertas del Perú (OCDS / SEACE). "
+    f"Snapshot; 'hoy' simulado: {ref.isoformat()}. En producción se actualiza a diario y usa la fecha real."
 )

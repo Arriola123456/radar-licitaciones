@@ -77,11 +77,14 @@ perfil = c1.text_input(
 )
 buscar_click = c2.button("🔍 Buscar", type="primary", use_container_width=True)
 
-with st.expander("Filtros"):
+with st.expander("Filtros y orden"):
     f1, f2, f3 = st.columns(3)
     solo_abiertas = f1.checkbox("Solo abiertas (no vencidas)", value=True)
     monto_min = f2.number_input("Monto mínimo (S/)", min_value=0, value=0, step=50000)
     monto_max = f3.number_input("Monto máximo (S/, 0 = sin tope)", min_value=0, value=0, step=50000)
+    orden = st.radio(
+        "Ordenar por", ["Relevancia", "Cierre más próximo", "Mayor monto"], horizontal=True
+    )
 
 st.caption("💡 Rubros frecuentes: " + " · ".join(rubros_disponibles(8)))
 
@@ -100,6 +103,11 @@ if buscar_click or perfil:
         solo_abiertas=solo_abiertas,
         limite=20,
     )
+
+    if orden == "Mayor monto":
+        resultados.sort(key=lambda r: -(r.get("monto") or 0))
+    elif orden == "Cierre más próximo":
+        resultados.sort(key=lambda r: r["dias"] if r.get("dias") is not None else 99999)
 
     razones: dict = {}
     if resultados and matcher.hay_ia():

@@ -81,7 +81,7 @@ Fuentes: dataset OCDS de Contrataciones Abiertas del Perú (cálculo propio repr
 
 ## 8. Producto — demo y arquitectura
 
-- **Demo en vivo:** _(URL de Streamlit Cloud — completar tras el deploy)_.
+- **Demo en vivo:** https://radar-licitaciones-peru.streamlit.app/
 - **Capturas:** _(3-6 capturas del flujo en `docs/` — completar)_.
 - **Arquitectura:**
 

@@ -94,7 +94,7 @@ Empresa (describe su rubro)
    → Contrataciones Abiertas del Perú (OCDS / SEACE) — fuente oficial
 ```
 
-- **Modelos/APIs de IA:** LLM **Llama 3.3 70B vía Groq** (formato OpenAI), elegido por ser **gratis, rápido** y suficiente para clasificar rubros y explicar relevancia. No alucina cifras: montos y fechas vienen del dato oficial; el LLM solo interpreta el rubro.
+- **Modelos/APIs de IA:** LLM **GPT-OSS 20B vía Groq** (formato OpenAI), elegido por ser **gratis, rápido** y suficiente para clasificar rubros y explicar relevancia. No alucina cifras: montos y fechas vienen del dato oficial; el LLM solo interpreta el rubro.
 - **Repo:** `github.com/Arriola123456/...` — estructura limpia, README, **CI (lint+tests)**, sin secretos.
 
 ---

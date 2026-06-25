@@ -17,7 +17,7 @@ import os
 from openai import OpenAI
 
 DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODELO = "llama-3.3-70b-versatile"
+DEFAULT_MODELO = "openai/gpt-oss-20b"
 
 
 def _cfg() -> tuple[str, str, str | None]:

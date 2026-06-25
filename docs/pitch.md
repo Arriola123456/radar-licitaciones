@@ -81,7 +81,7 @@ Fuentes: dataset OCDS de Contrataciones Abiertas del Perú (cálculo propio repr
 
 ## 8. Producto — demo y arquitectura
 
-- **Demo en vivo:** _(URL de Streamlit Cloud — completar tras el deploy)_.
+- **Demo en vivo:** https://radar-licitaciones-peru.streamlit.app/
 - **Capturas:** _(3-6 capturas del flujo en `docs/` — completar)_.
 - **Arquitectura:**
 
@@ -94,7 +94,7 @@ Empresa (describe su rubro)
    → Contrataciones Abiertas del Perú (OCDS / SEACE) — fuente oficial
 ```
 
-- **Modelos/APIs de IA:** LLM **Llama 3.3 70B vía Groq** (formato OpenAI), elegido por ser **gratis, rápido** y suficiente para clasificar rubros y explicar relevancia. No alucina cifras: montos y fechas vienen del dato oficial; el LLM solo interpreta el rubro.
+- **Modelos/APIs de IA:** LLM **GPT-OSS 20B vía Groq** (formato OpenAI), elegido por ser **gratis, rápido** y suficiente para clasificar rubros y explicar relevancia. No alucina cifras: montos y fechas vienen del dato oficial; el LLM solo interpreta el rubro.
 - **Repo:** `github.com/Arriola123456/...` — estructura limpia, README, **CI (lint+tests)**, sin secretos.
 
 ---

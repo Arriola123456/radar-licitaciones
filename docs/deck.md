@@ -103,5 +103,5 @@ Buscamos llegar a **100 PYMEs pagando (Pro) en 6 meses** y validar **retención 
 
 ## Gracias
 
-- **Demo:** _(URL Streamlit)_
+- **Demo:** https://radar-licitaciones-peru.streamlit.app/
 - **Repo:** github.com/Arriola123456/radar-licitaciones

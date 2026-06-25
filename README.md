@@ -5,7 +5,7 @@
 
 > **Encontramos al instante las licitaciones del Estado peruano que le calzan a tu empresa —con monto, fecha de cierre y link— para que no pierdas ninguna oportunidad de venta.**
 
-**Demo en vivo:** _(pendiente — URL de Streamlit Cloud)_
+**Demo en vivo:** https://radar-licitaciones-peru.streamlit.app/
 **Video (2–3 min):** _(pendiente)_
 
 Proyecto Final · *Data Science con Python 2026-I* · Universidad del Pacífico
